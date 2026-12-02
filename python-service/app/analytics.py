@@ -6,15 +6,35 @@ from datetime import date
 SUCCESS_STATUSES = {"success"}
 
 
-def calculate_dashboard(data):
-    invoices = data.invoices
-    payments = data.payments
+def is_within_date_range(record_date, start_date=None, end_date=None):
+    if start_date and record_date < start_date:
+        return False
 
-    # Count successful payments against each invoice
+    if end_date and record_date > end_date:
+        return False
+
+    return True
+
+
+def calculate_dashboard(data, start_date=None, end_date=None):
+    invoices = [
+        invoice for invoice in data.invoices
+        if is_within_date_range(
+            invoice.issue_date, start_date, end_date
+        )
+    ]
+
+    invoice_ids = {invoice.invoice_id for invoice in invoices}
+
     collected_by_invoice = defaultdict(float)
 
-    for payment in payments:
-        if payment.status.lower() in SUCCESS_STATUSES:
+    # Include all successful payments for selected invoices
+    # so outstanding balances reflect their current state.
+    for payment in data.payments:
+        if (
+            payment.status.lower() in SUCCESS_STATUSES
+            and payment.invoice_id in invoice_ids
+        ):
             collected_by_invoice[payment.invoice_id] += payment.amount
 
     total_billed = sum(invoice.amount for invoice in invoices)
@@ -52,11 +72,16 @@ def calculate_dashboard(data):
     }
 
 
-def monthly_revenue(data):
+def monthly_revenue(data, start_date=None, end_date=None):
     revenue = defaultdict(float)
 
     for payment in data.payments:
-        if payment.status.lower() == "success":
+        if (
+            payment.status.lower() == "success"
+            and is_within_date_range(
+                payment.payment_date, start_date, end_date
+            )
+        ):
             month = payment.payment_date.strftime("%Y-%m")
             revenue[month] += payment.amount
 
@@ -69,8 +94,13 @@ def monthly_revenue(data):
     ]
 
 
-def payment_analytics(data):
-    payments = data.payments
+def payment_analytics(data, start_date=None, end_date=None):
+    payments = [
+        payment for payment in data.payments
+        if is_within_date_range(
+            payment.payment_date, start_date, end_date
+        )
+    ]
 
     successful = sum(
         p.status.lower() == "success" for p in payments

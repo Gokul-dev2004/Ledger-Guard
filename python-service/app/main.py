@@ -1,3 +1,4 @@
+from datetime import date
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import StreamingResponse
@@ -17,6 +18,12 @@ app = FastAPI(
     version="1.0.0"
 )
 
+def validate_date_range(start_date, end_date):
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            status_code=400,
+            detail="start_date cannot be after end_date"
+        )
 
 @app.get("/")
 def home():
@@ -34,25 +41,42 @@ def health():
 
 
 @app.post("/analytics/dashboard")
-def dashboard(data: AnalyticsRequest):
+def dashboard(
+    data: AnalyticsRequest,
+    start_date: date = Query(default=None),
+    end_date: date = Query(default=None)
+):
+    validate_date_range(start_date, end_date)
     return {
         "tenant_id": data.tenant_id,
-        "summary": calculate_dashboard(data),
-        "monthly_revenue": monthly_revenue(data),
-        "payment_analytics": payment_analytics(data)
+        "summary": calculate_dashboard(data, start_date, end_date),
+        "monthly_revenue": monthly_revenue(data, start_date, end_date),
+        "payment_analytics": payment_analytics(data, start_date, end_date)
     }
 
 
 @app.post("/analytics/monthly-revenue")
-def revenue(data: AnalyticsRequest):
+def revenue(
+    data: AnalyticsRequest,
+    start_date: date = Query(default=None),
+    end_date: date = Query(default=None)
+):
+    validate_date_range(start_date, end_date)
     return {
-        "monthly_revenue": monthly_revenue(data)
+        "monthly_revenue": monthly_revenue(data, start_date, end_date)
     }
 
 
 @app.post("/analytics/payments")
-def payments(data: AnalyticsRequest):
-    return payment_analytics(data)
+def payments(
+    data: AnalyticsRequest,
+    start_date: date = Query(default=None),
+    end_date: date = Query(default=None)
+):
+    validate_date_range(start_date, end_date)
+    return {
+        "payment_analytics": payment_analytics(data, start_date, end_date)
+    }
 
 
 @app.post("/reports/export")
