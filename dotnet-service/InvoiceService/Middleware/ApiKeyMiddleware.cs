@@ -30,7 +30,7 @@ public class ApiKeyMiddleware
         var a = Encoding.UTF8.GetBytes(provided);
         var b = Encoding.UTF8.GetBytes(_apiKey);
 
-        // Fixed-time compare: timing attack-ku safe
+        
         if (a.Length != b.Length || !CryptographicOperations.FixedTimeEquals(a, b))
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
