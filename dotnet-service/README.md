@@ -75,6 +75,19 @@ If `INTERNAL_API_KEY` is not set (local dev), the check is skipped.
 | gstRate | number | one of 0, 5, 12, 18, 28 |
 | hsnCode | string | optional |
 
+### Optional fields (used in the PDF)
+
+| Field | Type | Rule |
+|---|---|---|
+| sellerName | string | max 150 chars |
+| sellerAddress | string | max 300 chars |
+| sellerGstin | string | 15-character GSTIN, must start with the seller state code |
+| buyerAddress | string | max 300 chars |
+| buyerGstin | string | 15-character GSTIN, must start with the buyer state code |
+| items[].hsnCode | string | 4 to 8 digits |
+
+If these are not sent, the PDF shows "-" for the missing values.
+
 ## GST rule
 
 - Same seller and buyer state: CGST + SGST (half each)
