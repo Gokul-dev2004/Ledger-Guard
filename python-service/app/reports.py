@@ -2,7 +2,7 @@
 import pandas as pd
 from io import BytesIO
 from collections import defaultdict
-
+from copy import copy
 
 SUCCESS_STATUSES = {"success"}
 
@@ -109,7 +109,9 @@ def generate_report(data, file_format):
 
                 # Bold column headings
                 for cell in worksheet[1]:
-                    cell.font = cell.font.copy(bold=True)
+                    font = copy(cell.font)
+                    font.bold = True    
+                    cell.font = font
 
                 # Automatically adjust column widths
                 for column_cells in worksheet.columns:
