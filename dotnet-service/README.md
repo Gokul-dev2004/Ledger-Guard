@@ -93,6 +93,34 @@ If these are not sent, the PDF shows "-" for the missing values.
 - Same seller and buyer state: CGST + SGST (half each)
 - Different state: IGST (full rate)
 
+## How the totals are calculated
+
+For each item:
+
+```
+gross    = quantity x unitPrice
+discount = gross x discountPercent / 100
+taxable  = gross - discount
+tax      = taxable x gstRate / 100
+lineTotal = taxable + tax
+```
+
+GST is always applied after the discount. For the whole invoice:
+
+```
+taxableAmount = sum of taxable
+totalTax      = sum of tax (CGST + SGST, or IGST)
+exact         = taxableAmount + totalTax
+grandTotal    = exact rounded to the nearest rupee
+roundOff      = grandTotal - exact
+```
+
+When the tax is split, CGST is the tax divided by 2 (rounded to 2 decimals)
+and SGST is the tax minus CGST, so CGST + SGST always equals the tax exactly.
+
+Example files: `sample.json` (same state, CGST + SGST) and
+`sample-interstate.json` (different state, IGST).
+
 ## Response (calculate)
 
 ```json
