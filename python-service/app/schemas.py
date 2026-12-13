@@ -1,7 +1,7 @@
 
 from datetime import date
 from typing import Optional, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Invoice(BaseModel):
@@ -27,3 +27,15 @@ class AnalyticsRequest(BaseModel):
     tenant_id: str=Field(min_length=1)
     invoices: list[Invoice] = Field(default_factory=list)
     payments: list[Payment] = Field(default_factory=list)
+    @model_validator(mode="after")
+    def validate_unique_ids(self):
+        invoice_ids = [invoice.invoice_id for invoice in self.invoices]
+        payment_ids = [payment.payment_id for payment in self.payments]
+
+        if len(invoice_ids) != len(set(invoice_ids)):
+            raise ValueError("Duplicate invoice_id found")
+
+        if len(payment_ids) != len(set(payment_ids)):
+            raise ValueError("Duplicate payment_id found")
+
+        return self
