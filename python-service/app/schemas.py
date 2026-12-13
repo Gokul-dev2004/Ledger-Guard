@@ -13,6 +13,17 @@ class Invoice(BaseModel):
     due_date: date
     paid_date: Optional[date] = None
 
+    @model_validator(mode="after")
+    def validate_invoice_dates(self):
+        if self.due_date < self.issue_date:
+            raise ValueError("due_date cannot be earlier than issue_date")
+
+        if self.paid_date and self.paid_date < self.issue_date:
+            raise ValueError("paid_date cannot be earlier than issue_date")
+
+        return self
+
+
 
 class Payment(BaseModel):
     payment_id: str=Field(min_length=1)
