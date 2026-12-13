@@ -2,7 +2,7 @@ from datetime import date
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import StreamingResponse
-
+from fastapi.middleware.cors import CORSMiddleware
 from app.schemas import AnalyticsRequest
 from app.analytics import (
     calculate_dashboard,
@@ -16,6 +16,18 @@ app = FastAPI(
     title="LedgerGuard Analytics API",
     description="Billing analytics and reporting service",
     version="1.0.0"
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 def validate_date_range(start_date, end_date):
