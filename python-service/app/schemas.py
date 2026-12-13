@@ -27,6 +27,7 @@ class AnalyticsRequest(BaseModel):
     tenant_id: str=Field(min_length=1)
     invoices: list[Invoice] = Field(default_factory=list)
     payments: list[Payment] = Field(default_factory=list)
+    
     @model_validator(mode="after")
     def validate_unique_ids(self):
         invoice_ids = [invoice.invoice_id for invoice in self.invoices]
@@ -37,5 +38,15 @@ class AnalyticsRequest(BaseModel):
 
         if len(payment_ids) != len(set(payment_ids)):
             raise ValueError("Duplicate payment_id found")
+
+        # Validate payment references
+        invoice_id_set = set(invoice_ids)
+
+        for payment in self.payments:
+            if payment.invoice_id not in invoice_id_set:
+                raise ValueError(
+                    f"Payment {payment.payment_id} references "
+                    f"unknown invoice_id: {payment.invoice_id}"
+                )
 
         return self
