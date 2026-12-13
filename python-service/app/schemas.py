@@ -60,4 +60,26 @@ class AnalyticsRequest(BaseModel):
                     f"unknown invoice_id: {payment.invoice_id}"
                 )
 
+        # Validate total successful payments against invoice amount
+        invoice_amounts = {
+            invoice.invoice_id: invoice.amount
+            for invoice in self.invoices
+        }
+
+        payment_totals = {}
+
+        for payment in self.payments:
+            if payment.status == "success":
+                payment_totals[payment.invoice_id] = (
+                    payment_totals.get(payment.invoice_id, 0)
+                    + payment.amount
+                )
+
+        for invoice_id, total_paid in payment_totals.items():
+            if total_paid > invoice_amounts[invoice_id] + 0.000001:
+                raise ValueError(
+                    f"Successful payments exceed invoice amount "
+                    f"for invoice_id: {invoice_id}"
+                )
+
         return self
